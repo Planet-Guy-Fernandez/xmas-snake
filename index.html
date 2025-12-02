@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Snake game</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Snake game</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Christmas Snake 🎄</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+    :root {
+      --bg: #0f172a;
+      --game-bg: #020617;
+      --border: #334155;
+      --green: #4ade80;
+      --red: #ef4444;
+      --gold: #fbbf24;
+      --muted: #94a3b8;
+      --blue: #60a5fa;
+      --card-bg: #020617ee;
+      --row-alt: #020617;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at top, #1e293b, #020617 60%);
+      color: white;
+      font-family: 'Press Start 2P', monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 8px 40px;
+      min-height: 100vh;
+    }
+
+    /* TITLE / HEADER */
+
+    .title {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .title h1 {
+      font-size: 22px;
+      letter-spacing: 3px;
+      text-shadow: 0 0 10px rgba(248, 250, 252, 0.9),
+                   0 0 20px rgba(251, 191, 36, 0.6);
+      background: linear-gradient(90deg, #f97316, #facc15, #4ade80);
+      -webkit-background-clip: text;
+      color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .title .subtitle {
+      font-size: 9px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* SCOREBAR */
+
+    .scorebar {
+      width: 100%;
+      max-width: 800px;
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 10px 12px 10px;
+      font-size: 10px;
+    }
+
+    .scorebar span { margin-right: 6px; }
+    .score-value { color: var(--green); }
+    .best-value { color: var(--blue); }
+    .level-value { color: var(--gold); }
+
+    /* GAME FRAME */
+
+    #game-container {
+      background: var(--game-bg);
+      border: 4px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 0 30px rgba(15, 23, 42, 0.9);
+      position: relative;
+    }
+
+    canvas { display: block; border-radius: 6px; }
+
+    .btn {
+      margin-top: 10px;
+      padding: 10px 18px;
+      background: var(--green);
+      border: none;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 10px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #166534;
+      color: #020617;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .btn:active {
+      transform: translateY(4px);
+      box-shadow: none;
+    }
+
+    .btn[disabled] {
+      opacity: 0.4;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+
+    .message {
+      font-size: 9px;
+      color: var(--muted);
+      margin-top: 12px;
+      text-align: center;
+      max-width: 700px;
+      line-height: 1.5;
+    }
+
+    /* GLOBAL OVERLAY */
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, rgba(15,23,42,0.95), rgba(15,23,42,0.98));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 3px solid var(--border);
+      box-shadow: 0 0 40px rgba(15,23,42,0.9);
+      padding: 20px 20px 18px;
+      border-radius: 12px;
+      max-width: 420px;
+      width: 90%;
+      text-align: center;
+    }
+
+    .card-title-main {
+      font-size: 16px;
+      margin-bottom: 8px;
+      background: linear-gradient(90deg, #fbbf24, #f97316, #ef4444);
+      -webkit-background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 10px rgba(249, 250, 251, 0.8);
+    }
+
+    .card-title-sub {
+      font-size: 11px;
+      margin-bottom: 6px;
+      color: #e5e7eb;
+    }
+
+    .card-text {
+      font-size: 9px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+
+    .overlay-btn {
+      display: inline-block;
+      margin: 4px 6px 0;
+      padding: 8px 14px;
+      font-size: 9px;
+    }
+
+    /* REGISTRATION OVERLAY */
+
+    #registrationOverlay { z-index: 30; }
+
+    .field {
+      margin-top: 8px;
+      text-align: left;
+    }
+
+    .field-label {
+      font-size: 9px;
+      color: #e5e7eb;
+      margin-bottom: 2px;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 7px 8px;
+      border: 2px solid #1e293b;
+      border-radius: 5px;
+      background: #020617;
+      color: white;
+      font-family: inherit;
+      font-size: 10px;
+    }
+
+    .text-input::placeholder {
+      color: #64748b;
+    }
+
+    .hint {
+      font-size: 8px;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.4;
+      text-align: left;
+    }
+
+    /* GAME START / GAME OVER OVERLAY */
+
+    #overlayTitle { font-size: 15px; margin-bottom: 4px; }
+    #overlayMessage { font-size: 9px; color: var(--muted); margin-bottom: 10px; white-space: pre-line; }
+
+    /* LEADERBOARD */
+
+    .leaderboard {
+      margin-top: 24px;
+      width: 100%;
+      max-width: 800px;
+      background: rgba(2,6,23,0.9);
+      border: 2px solid var(--border);
+      padding: 12px 12px 10px;
+      border-radius: 10px;
+      font-size: 10px;
+    }
+
+    .leaderboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .leaderboard h2 {
+      font-size: 12px;
+      margin-bottom: 2px;
+      color: var(--blue);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .leaderboard h2 span {
+      font-size: 13px;
+    }
+
+    .leaderboard small {
+      font-size: 8px;
+      color: var(--muted);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+    }
+
+    th, td {
+      padding: 4px 4px;
+    }
+
+    th {
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 9px;
+    }
+
+    tbody tr:nth-child(odd) {
+      background: rgba(15,23,42,0.7);
+    }
+
+    tbody tr:nth-child(even) {
+      background: var(--row-alt);
+    }
+
+    tbody tr.top-1 td {
+      color: #facc15;
+    }
+
+    tbody tr.top-1 td.name-col {
+      text-shadow: 0 0 8px rgba(250,204,21,0.6);
+    }
+
+    tbody tr.top-2 td.name-col,
+    tbody tr.top-3 td.name-col {
+      color: #e5e7eb;
+    }
+
+    .score-col {
+      text-align: right;
+      color: var(--green);
+    }
+
+    .date-col {
+      font-size: 8px;
+      color: var(--muted);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .rank-col {
+      width: 30px;
+      color: var(--muted);
+    }
+
+    .name-col {
+      font-size: 10px;
+    }
+
+    .leaderboard-footer {
+      margin-top: 6px;
+      font-size: 8px;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    .linkish {
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 700px) {
+      canvas { width: 320px; height: 320px; }
+
+      .scorebar {
+        flex-direction: column;
+        gap: 4px;
+        align-items: flex-start;
+      }
+
+      .leaderboard-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .date-col { display: none; }
+      th:nth-child(4) { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="title">
+    <h1>CHRISTMAS SNAKE</h1>
+    <div class="subtitle">
+      Eat glowing baubles. Don’t eat yourself.<br>
+      Your best run puts you on Santa’s leaderboard.
+    </div>
+  </div>
+
+  <div class="scorebar">
+    <div>
+      <span>SCORE</span><span class="score-value" id="score">0</span>
+      <span>BEST</span><span class="best-value" id="best">0</span>
+    </div>
+    <div>
+      <span>LEVEL</span><span class="level-value" id="level">1</span>
+    </div>
+  </div>
+
+  <div id="game-container">
+    <!-- 600 x 600 PLAY AREA -->
+    <canvas id="game" width="600" height="600"></canvas>
+  </div>
+
+  <button class="btn" id="restartBtn">Restart</button>
+
+  <div class="message" id="message">
+    Use the arrow keys (or WASD) to guide your festive snake. We’ll track your best score on this device and quietly send it to the leaderboard. 🎄
+  </div>
+
+  <!-- GAME START / GAME OVER OVERLAY -->
+  <div id="overlay" class="overlay hidden">
+    <div class="card">
+      <div class="card-title-main" id="overlayTitle">Christmas Snake</div>
+      <div id="overlayMessage" class="card-text"></div>
+
+      <button class="btn overlay-btn" id="startBtn">Start game</button>
+      <button class="btn overlay-btn hidden" id="playAgainBtn">Play again</button>
+      <button class="btn btn-ghost overlay-btn" id="viewLeaderboardBtn">View leaderboard</button>
+    </div>
+  </div>
+
+  <!-- REGISTRATION OVERLAY: NAME + EMAIL BEFORE PLAYING -->
+  <div id="registrationOverlay" class="overlay">
+    <div class="card">
+      <div class="card-title-sub">Planet presents</div>
+      <div class="card-title-main">Christmas Snake Challenge</div>
+
+      <div class="card-text" id="registrationMessage">
+        Enter your details to join the Elf Leaderboard.
+        We’ll only use your email to contact the winner
+        and send a thank-you. Your email is never shown publicly.
+      </div>
+
+      <div class="field">
+        <div class="field-label">Elf name</div>
+        <input id="regName" class="text-input" maxlength="20" placeholder="E.g. JOLLY PHIL">
+      </div>
+
+      <div class="field">
+        <div class="field-label">Email</div>
+        <input id="regEmail" class="text-input" maxlength="100" placeholder="you@example.com">
+      </div>
+
+      <div class="hint">
+        • You can play as many times as you like – we’ll keep your best score.<br>
+        • Only the top score wins the prize. No pressure. 🎁
+      </div>
+
+      <button class="btn overlay-btn" id="registrationSubmitBtn">Save & play</button>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD -->
+
+  <div class="leaderboard" id="leaderboard">
+    <div class="leaderboard-header">
+      <h2><span>🎅</span> Top elves</h2>
+      <small>Best score per player. Emails are kept private in Santa’s spreadsheet.</small>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th class="rank-col">#</th>
+          <th>Name</th>
+          <th class="score-col">Score</th>
+          <th class="date-col">Updated</th>
+        </tr>
+      </thead>
+      <tbody id="leaderboardBody"></tbody>
+    </table>
+
+    <div class="leaderboard-footer">
+      <span class="linkish" id="refreshLeaderboardLink">Refresh leaderboard</span>
+    </div>
+  </div>
+
+<script>
+/* ===========================
+   CONFIG: GOOGLE SCRIPT BACKEND
+   =========================== */
+const LEADERBOARD_API_URL = "https://script.google.com/macros/s/AKfycbzYedS7CXwPuNIV_0AUTJV6PDa7Oy0wOdxC6CGjBy5XEREhyQfbMtFOvb1WDiQFZ5v1/exec";
+const LEADERBOARD_API_KEY = "planet-xmas-2025-leaderboard-770670";
+
+// Prevent page scrolling on arrow keys + space,
+// but do NOT interfere with WASD or typing.
+window.addEventListener("keydown", function (e) {
+  const activeTag = document.activeElement.tagName.toLowerCase();
+  if (activeTag === "input" || activeTag === "textarea") {
+    // Don't block keys while typing in form fields
+    return;
+  }
+
+  const keys = [
+    "ArrowUp",
+    "ArrowDown",
+    "ArrowLeft",
+    "ArrowRight",
+    " "
+  ];
+
+  if (keys.includes(e.key)) {
+    e.preventDefault();
+  }
+}, { passive: false });
+
+/* ===========================
+   DOM ELEMENTS
+   =========================== */
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const scoreEl = document.getElementById("score");
+const bestEl = document.getElementById("best");
+const levelEl = document.getElementById("level");
+const messageEl = document.getElementById("message");
+const restartBtn = document.getElementById("restartBtn");
+
+const overlay = document.getElementById("overlay");
+const overlayTitle = document.getElementById("overlayTitle");
+const overlayMessage = document.getElementById("overlayMessage");
+const startBtn = document.getElementById("startBtn");
+const playAgainBtn = document.getElementById("playAgainBtn");
+const viewLeaderboardBtn = document.getElementById("viewLeaderboardBtn");
+
+const registrationOverlay = document.getElementById("registrationOverlay");
+const regNameInput = document.getElementById("regName");
+const regEmailInput = document.getElementById("regEmail");
+const registrationSubmitBtn = document.getElementById("registrationSubmitBtn");
+
+const leaderboardSection = document.getElementById("leaderboard");
+const leaderboardBody = document.getElementById("leaderboardBody");
+const refreshLeaderboardLink = document.getElementById("refreshLeaderboardLink");
+
+/* ===========================
+   LOCAL STORAGE KEYS
+   =========================== */
+const LS_NAME = "xmasSnakePlayerName";
+const LS_EMAIL = "xmasSnakePlayerEmail";
+const LS_BEST = "xmasSnakeBestScore";
+
+/* ===========================
+   GAME STATE
+   =========================== */
+const tileSize = 25;
+const tilesX = canvas.width / tileSize; // 24
+const tilesY = canvas.height / tileSize;
+
+let snake = [];
+let direction = { x: 1, y: 0 };
+let nextDirection = { x: 1, y: 0 };
+let food;
+let score = 0;
+let bestScoreLocal = 0;
+let gameOver = true;
+let gameLoopId = null;
+let level = 1;
+let currentSpeed = 150;
+let baublePulse = 0;
+  
+  /* ===========================
+   TOUCH CONTROLS (MOBILE SWIPE)
+   =========================== */
+
+let touchStartX = null;
+let touchStartY = null;
+
+canvas.addEventListener(
+  "touchstart",
+  (e) => {
+    const t = e.touches[0];
+    touchStartX = t.clientX;
+    touchStartY = t.clientY;
+  },
+  { passive: true }
+);
+
+canvas.addEventListener(
+  "touchmove",
+  (e) => {
+    // stop the page from scrolling while swiping on the canvas
+    e.preventDefault();
+  },
+  { passive: false }
+);
+
+canvas.addEventListener("touchend", (e) => {
+  if (touchStartX === null || touchStartY === null) return;
+
+  const t = e.changedTouches[0];
+  const dx = t.clientX - touchStartX;
+  const dy = t.clientY - touchStartY;
+
+  const absDx = Math.abs(dx);
+  const absDy = Math.abs(dy);
+
+  touchStartX = null;
+  touchStartY = null;
+
+  const MIN_SWIPE = 20; // ignore tiny movements / taps
+  if (absDx < MIN_SWIPE && absDy < MIN_SWIPE) return;
+
+  let nd = { ...direction };
+
+  if (absDx > absDy) {
+    // horizontal swipe
+    nd = dx > 0 ? { x: 1, y: 0 } : { x: -1, y: 0 };
+  } else {
+    // vertical swipe
+    nd = dy > 0 ? { x: 0, y: 1 } : { x: 0, y: -1 };
+  }
+
+  // don't allow instant reverse
+  if (nd.x === -direction.x && nd.y === -direction.y) return;
+
+  nextDirection = nd;
+});
+
+/* ===========================
+   BACKEND CALLS
+   =========================== */
+
+// Fire-and-forget POST (mode: no-cors) – avoids CORS errors, still writes to Sheet.
+async function submitBestScoreToServer(name, email, score) {
+  try {
+    await fetch(LEADERBOARD_API_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        apiKey: LEADERBOARD_API_KEY,
+        name,
+        email,
+        score
+      })
+    });
+  } catch (err) {
+    console.warn("Failed to submit score", err);
+  }
+}
+
+// GET leaderboard
+async function renderLeaderboard() {
+  leaderboardBody.innerHTML = `
+    <tr><td colspan="4" style="text-align:center;color:#94a3b8;">
+      Loading leaderboard...
+    </td></tr>`;
+
+  try {
+    const res = await fetch(LEADERBOARD_API_URL);
+    const scores = await res.json();
+
+    leaderboardBody.innerHTML = "";
+
+    if (!Array.isArray(scores) || scores.length === 0) {
+      leaderboardBody.innerHTML = `
+        <tr><td colspan="4" style="text-align:center;color:#94a3b8;">
+          No elves on the board yet. Be the first!
+        </td></tr>`;
+      return;
+    }
+
+    scores.slice(0, 10).forEach((entry, i) => {
+      const tr = document.createElement("tr");
+      if (i === 0) tr.classList.add("top-1");
+      if (i === 1) tr.classList.add("top-2");
+      if (i === 2) tr.classList.add("top-3");
+
+      tr.innerHTML = `
+        <td class="rank-col">${i + 1}</td>
+        <td class="name-col">${entry.name}</td>
+        <td class="score-col">${entry.score}</td>
+        <td class="date-col">${entry.date || ""}</td>
+      `;
+      leaderboardBody.appendChild(tr);
+    });
+  } catch (err) {
+    console.error(err);
+    leaderboardBody.innerHTML = `
+      <tr><td colspan="4" style="text-align:center;color:#ef4444;">
+        Leaderboard temporarily unavailable
+      </td></tr>`;
+  }
+}
+
+/* ===========================
+   REGISTRATION FLOW
+   =========================== */
+function showRegistrationIfNeeded() {
+  const savedName = localStorage.getItem(LS_NAME);
+  const savedEmail = localStorage.getItem(LS_EMAIL);
+
+  if (savedName && savedEmail) {
+    registrationOverlay.classList.add("hidden");
+    bestScoreLocal = parseInt(localStorage.getItem(LS_BEST) || "0", 10);
+    if (isNaN(bestScoreLocal)) bestScoreLocal = 0;
+    bestEl.textContent = bestScoreLocal;
+    showStartOverlay("Welcome back, " + savedName + "!");
+  } else {
+    registrationOverlay.classList.remove("hidden");
+  }
+}
+
+registrationSubmitBtn.onclick = () => {
+  const name = regNameInput.value.trim().toUpperCase();
+  const email = regEmailInput.value.trim().toLowerCase();
+
+  if (!name || !email || !email.includes("@")) {
+    alert("Please enter a valid name and email.");
+    return;
+  }
+
+  localStorage.setItem(LS_NAME, name);
+  localStorage.setItem(LS_EMAIL, email);
+
+  if (!localStorage.getItem(LS_BEST)) {
+    localStorage.setItem(LS_BEST, "0");
+  }
+
+  bestScoreLocal = parseInt(localStorage.getItem(LS_BEST) || "0", 10);
+  if (isNaN(bestScoreLocal)) bestScoreLocal = 0;
+  bestEl.textContent = bestScoreLocal;
+
+  registrationOverlay.classList.add("hidden");
+  showStartOverlay("Welcome, " + name + "!");
+};
+
+/* ===========================
+   GAME SETUP / RESET
+   =========================== */
+function resetGameState() {
+  snake = [
+    { x: 10, y: 10 },
+    { x: 9, y: 10 },
+    { x: 8, y: 10 }
+  ];
+  direction = { x: 1, y: 0 };
+  nextDirection = { x: 1, y: 0 };
+  score = 0;
+  level = 1;
+
+  scoreEl.textContent = score;
+  levelEl.textContent = level;
+
+  placeFood();
+  baublePulse = 0;
+}
+
+function startGame() {
+  resetGameState();
+  gameOver = false;
+  overlay.classList.add("hidden");
+  currentSpeed = 150;
+  if (gameLoopId) clearInterval(gameLoopId);
+  gameLoopId = setInterval(gameLoop, currentSpeed);
+  messageEl.textContent = "Game in progress – good luck! 🎄";
+  draw();
+}
+
+/* ===========================
+   OVERLAY HELPERS
+   =========================== */
+function showStartOverlay(customMessage) {
+  overlay.classList.remove("hidden");
+  overlayTitle.textContent = "Christmas Snake";
+  overlayMessage.textContent =
+    customMessage ||
+    "Press start to begin.\nYour best score will be saved automatically.";
+  startBtn.classList.remove("hidden");
+  playAgainBtn.classList.add("hidden");
+}
+
+/* ===========================
+   FOOD / LEVEL / SPEED
+   =========================== */
+function placeFood() {
+  let pos;
+  do {
+    pos = {
+      x: Math.floor(Math.random() * tilesX),
+      y: Math.floor(Math.random() * tilesY)
+    };
+  } while (snake.some(s => s.x === pos.x && s.y === pos.y));
+  food = pos;
+}
+
+function updateLevelSpeed() {
+  const newLevel = 1 + Math.floor(score / 5);
+  if (newLevel !== level) {
+    level = newLevel;
+    levelEl.textContent = level;
+  }
+
+  let newSpeed = 150 - (level - 1) * 8;
+  if (newSpeed < 70) newSpeed = 70;
+
+  if (newSpeed !== currentSpeed) {
+    currentSpeed = newSpeed;
+    if (gameLoopId) clearInterval(gameLoopId);
+    gameLoopId = setInterval(gameLoop, currentSpeed);
+  }
+}
+
+/* ===========================
+   GAME LOOP
+   =========================== */
+function gameLoop() {
+  if (gameOver) return;
+
+  direction = nextDirection;
+
+  const head = snake[0];
+  const newHead = {
+    x: head.x + direction.x,
+    y: head.y + direction.y
+  };
+
+  // Walls
+  if (
+    newHead.x < 0 ||
+    newHead.x >= tilesX ||
+    newHead.y < 0 ||
+    newHead.y >= tilesY
+  ) {
+    endGame();
+    return;
+  }
+
+  // Self collision
+  if (snake.some(s => s.x === newHead.x && s.y === newHead.y)) {
+    endGame();
+    return;
+  }
+
+  snake.unshift(newHead);
+
+  // Food
+  if (newHead.x === food.x && newHead.y === food.y) {
+    score++;
+    scoreEl.textContent = score;
+
+    if (score > bestScoreLocal) {
+      bestScoreLocal = score;
+      bestEl.textContent = bestScoreLocal;
+      localStorage.setItem(LS_BEST, String(bestScoreLocal));
+
+      const name = localStorage.getItem(LS_NAME);
+      const email = localStorage.getItem(LS_EMAIL);
+      if (name && email) {
+        submitBestScoreToServer(name, email, bestScoreLocal);
+      }
+    }
+
+    updateLevelSpeed();
+    placeFood();
+  } else {
+    snake.pop();
+  }
+
+  draw();
+}
+
+/* ===========================
+   DRAWING (CHRISTMAS STYLE)
+   =========================== */
+function draw() {
+  ctx.fillStyle = "#020617";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Grid
+  ctx.strokeStyle = "#1e293b";
+  ctx.lineWidth = 1;
+  for (let x = 0; x <= tilesX; x++) {
+    ctx.beginPath();
+    ctx.moveTo(x * tileSize, 0);
+    ctx.lineTo(x * tileSize, canvas.height);
+    ctx.stroke();
+  }
+  for (let y = 0; y <= tilesY; y++) {
+    ctx.beginPath();
+    ctx.moveTo(0, y * tileSize);
+    ctx.lineTo(canvas.width, y * tileSize);
+    ctx.stroke();
+  }
+
+  // Animated glowing bauble (food)
+  baublePulse += 0.15;
+  const glowStrength = 10 + Math.sin(baublePulse) * 5;
+
+  const fx = food.x * tileSize + tileSize / 2;
+  const fy = food.y * tileSize + tileSize / 2;
+  const baseRadius = tileSize / 2 - 4;
+  const radius = baseRadius + Math.sin(baublePulse) * 1.5;
+
+  ctx.save();
+  ctx.shadowColor = "#ef4444";
+  ctx.shadowBlur = glowStrength;
+
+  ctx.beginPath();
+  ctx.fillStyle = "#ef4444";
+  ctx.arc(fx, fy, radius, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.fillStyle = "rgba(255,255,255,0.7)";
+  ctx.arc(fx - radius / 3, fy - radius / 3, radius / 3, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = "#fbbf24";
+  ctx.fillRect(fx - radius / 3, fy - radius - 4, (radius * 2) / 3, 4);
+  ctx.restore();
+
+  // Snake
+  for (let i = 0; i < snake.length; i++) {
+    const s = snake[i];
+    const px = s.x * tileSize;
+    const py = s.y * tileSize;
+
+    if (i === 0) {
+      // Head with Santa hat
+      ctx.fillStyle = "#c62828";
+      ctx.fillRect(px + 1, py + 1, tileSize - 2, tileSize - 2);
+
+      // white brim
+      ctx.fillStyle = "white";
+      ctx.fillRect(px + 3, py + 3, tileSize - 6, 4);
+
+      // red hat triangle
+      ctx.fillStyle = "#e53935";
+      ctx.beginPath();
+      ctx.moveTo(px + 3, py + 3);
+      ctx.lineTo(px + tileSize - 3, py + 3);
+      ctx.lineTo(px + tileSize / 2, py - 10);
+      ctx.closePath();
+      ctx.fill();
+
+      // pom-pom
+      ctx.beginPath();
+      ctx.arc(px + tileSize / 2, py - 10, 3, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.fillStyle = (i % 2 === 0) ? "#4ade80" : "#c62828";
+      ctx.fillRect(px + 1, py + 1, tileSize - 2, tileSize - 2);
+    }
+  }
+}
+
+/* ===========================
+   END GAME
+   =========================== */
+function endGame() {
+  gameOver = true;
+  if (gameLoopId) clearInterval(gameLoopId);
+
+  overlay.classList.remove("hidden");
+  overlayTitle.textContent = "Game over";
+  overlayMessage.textContent =
+    `Final score: ${score}\n` +
+    `Your best score on this device is ${bestScoreLocal}.`;
+  startBtn.classList.add("hidden");
+  playAgainBtn.classList.remove("hidden");
+}
+
+/* ===========================
+   INPUT HANDLING
+   =========================== */
+window.addEventListener("keydown", (e) => {
+  if (gameOver && (e.code === "Space" || e.key === " ")) {
+    // Start game via spacebar if overlay is visible
+    if (overlay.classList.contains("hidden")) return;
+    startGame();
+    return;
+  }
+
+  let nd = { ...direction };
+  switch (e.code) {
+    case "ArrowUp":
+    case "KeyW": nd = { x: 0, y: -1 }; break;
+    case "ArrowDown":
+    case "KeyS": nd = { x: 0, y: 1 }; break;
+    case "ArrowLeft":
+    case "KeyA": nd = { x: -1, y: 0 }; break;
+    case "ArrowRight":
+    case "KeyD": nd = { x: 1, y: 0 }; break;
+    default: return;
+  }
+
+  // prevent reversing
+  if (nd.x === -direction.x && nd.y === -direction.y) return;
+  nextDirection = nd;
+});
+
+/* BUTTON HANDLERS */
+restartBtn.onclick = () => startGame();
+startBtn.onclick = () => startGame();
+playAgainBtn.onclick = () => startGame();
+
+// Hide overlay, refresh leaderboard, then scroll to it
+viewLeaderboardBtn.onclick = () => {
+  overlay.classList.add("hidden");
+  renderLeaderboard(); // fetch latest scores from Google Sheet
+  leaderboardSection.scrollIntoView({ behavior: "smooth" });
+};
+
+refreshLeaderboardLink.onclick = () => {
+  renderLeaderboard();
+};
+
+/* ===========================
+   BOOTSTRAP
+   =========================== */
+renderLeaderboard();
+draw(); // initial grid
+showRegistrationIfNeeded();
+</script>
+
+</body>
+</html>
+    
+  </body>
+  
+</html>
+    
+  </body>
+  
+</html>
